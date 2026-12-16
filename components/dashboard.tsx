@@ -63,6 +63,42 @@ export function Dashboard() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+
+  async function testUnauthorizedUpdate() {
+    const { data, error } = await backend()
+        .from("bookmarks")
+        .update({ title: "UNAUTHORIZED_UPDATE_TEST" })
+        .eq("id", "32403ce5-3bcf-44f7-8a4a-5ecd09dd8b43")
+        .select();
+
+    console.log("Preview unauthorized update:", { data, error });
+  }
+
+  async function testUnauthorizedDelete() {
+    const { data, error } = await backend()
+        .from("bookmarks")
+        .delete()
+        .eq("id", "32403ce5-3bcf-44f7-8a4a-5ecd09dd8b43")
+        .select();
+
+    console.log("Preview unauthorized delete:", { data, error });
+  }
+
+  async function testOwnerSpoofing() {
+    const { data, error } = await backend()
+        .from("bookmarks")
+        .insert({
+          owner_id: "mrEOz0tREyPBkAvmUbLYFtb6YMlnG1Io",
+          title: "PREVIEW_OWNER_SPOOFING_TEST",
+          url: "https://example.com/preview-security-test",
+          notes: "Temporary preview RLS security test",
+          tags: ["security"],
+        })
+        .select();
+
+    console.log("Preview owner spoofing:", { data, error });
+  }
+
   // Load bookmarks belonging to the currently authenticated user.
   // Database-level RLS determines which records are returned.
   const load = useCallback(async () => {
@@ -410,6 +446,31 @@ export function Dashboard() {
               Add a bookmark
             </button>
           </div>
+
+
+          <div className="mb-6 flex flex-wrap gap-3">
+            <button
+                onClick={testUnauthorizedUpdate}
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white"
+            >
+              Test Unauthorized Update
+            </button>
+
+            <button
+                onClick={testUnauthorizedDelete}
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white"
+            >
+              Test Unauthorized Delete
+            </button>
+
+            <button
+                onClick={testOwnerSpoofing}
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white"
+            >
+              Test Owner Spoofing
+            </button>
+          </div>
+
 
           {/* Error message */}
           {error && (
